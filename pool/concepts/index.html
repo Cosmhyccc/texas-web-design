@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Backyard pool concepts</title>
+<meta name="claude:search" content="Interactive 3D backyard pool design concepts shown as floating dioramas, with sun shelf, raised spa, sheer descents, fire bowls, porcelain decking and an equipment pad. Spin, zoom and switch day, sunset and night lighting, with a spec list per concept. Like a pool builder's 3D design presentation.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{font:16px/1.4 Figtree,system-ui,sans-serif;overflow:hidden;color:#132630;background:linear-gradient(#bfe3f5,#f6f0e3);transition:background .8s,color .8s;-webkit-user-select:none;user-select:none}
+body.sunset{background:linear-gradient(180deg,#36506a 0%,#7f8a8c 34%,#d98a4e 68%,#f3c27a 100%);color:#fff}
+body.night{background:linear-gradient(#050a1a,#14224a);color:#eaf4ff}
+canvas{display:block;position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+header{position:fixed;top:0;left:0;right:0;padding:max(16px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) 0 max(18px,env(safe-area-inset-left));pointer-events:none;display:flex;flex-wrap:wrap;gap:10px 24px;align-items:flex-start;justify-content:space-between}
+h1{margin:0;font-size:clamp(24px,4.6vw,40px);line-height:1.05;font-weight:800}
+.tabs{display:flex;gap:6px;pointer-events:auto;flex-wrap:wrap}
+details{pointer-events:auto;max-width:330px;background:rgba(255,255,255,.75);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:14px;padding:10px 14px;color:#132630;font-size:14px;position:fixed;left:max(18px,env(safe-area-inset-left));top:calc(max(16px,env(safe-area-inset-top)) + 110px)}
+summary{font-weight:800;cursor:pointer;font-size:15px}
+details ul{margin:8px 0 2px;padding-left:18px}
+details li{margin:3px 0}
+.bar{position:fixed;left:50%;transform:translateX(-50%);bottom:max(22px,env(safe-area-inset-bottom));display:flex;gap:6px;padding:6px;border-radius:99px;background:rgba(255,255,255,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 8px 30px rgba(0,0,0,.15)}
+.night .bar,.sunset .bar{background:rgba(20,24,40,.55)}
+button{font:700 15px Figtree,system-ui,sans-serif;min-height:44px;padding:0 16px;border:0;border-radius:99px;background:rgba(255,255,255,.6);color:#132630;cursor:pointer}
+.bar button{background:transparent;color:inherit}
+button[aria-pressed=true]{background:#132630!important;color:#fff!important}
+.night button[aria-pressed=true],.sunset .bar button[aria-pressed=true]{background:#fff!important;color:#132630!important}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible{outline:3px solid #0a84ff;outline-offset:2px}
+footer{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(86px,calc(env(safe-area-inset-bottom) + 70px));font-size:13px;opacity:.75;pointer-events:none;text-align:right}
+#load{position:fixed;inset:0;display:grid;place-items:center;font-weight:700;font-size:18px}
+@media(max-width:600px){details{top:auto;bottom:calc(max(22px,env(safe-area-inset-bottom)) + 64px);max-width:calc(100% - 36px)}footer{display:none}button{padding:0 12px}}
+</style>
+</head>
+<body>
+<div id="load">Loading 3D…</div>
+<header><h1>Backyard pool concepts</h1>
+<div class="tabs" role="group" aria-label="Concept">
+<button id="t0" aria-pressed="true">1 · Modern</button>
+<button id="t1" aria-pressed="false" disabled>2 · Hill Country</button>
+<button id="t2" aria-pressed="false" disabled>3 · Resort</button>
+</div></header>
+<details id="spec" open><summary id="sn">Concept</summary><ul id="sl"></ul></details>
+<div class="bar" role="group" aria-label="Time of day">
+<button id="day" aria-pressed="true">Day</button>
+<button id="sunset" aria-pressed="false">Sunset</button>
+<button id="night" aria-pressed="false">Night</button>
+<button id="reset" aria-label="Reset view">↺</button>
+</div>
+<footer>Drag to spin · Pinch to zoom · 3D concept by Saif, Austin TX</footer>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const T=THREE,PI=Math.PI;
+const R=new T.WebGLRenderer({antialias:true,alpha:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(innerWidth,innerHeight);
+R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;
+R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
+document.body.prepend(R.domElement);document.getElementById('load').remove();
+if(innerWidth<600)document.getElementById('spec').open=false;
+const S=new T.Scene();
+const cam=new T.PerspectiveCamera(32,innerWidth/innerHeight,.3,300);
+const mobile=innerWidth<innerHeight;
+const HOME=()=>new T.Vector3(17,14.5,19.5).multiplyScalar(mobile?1.4:1);
+const TARGET=new T.Vector3(0,.3,.3);
+cam.position.copy(HOME()).multiplyScalar(1.8);
+const C=new T.OrbitControls(cam,R.domElement);
+C.target.copy(TARGET);C.enableDamping=true;C.dampingFactor=.08;C.enablePan=false;
+C.minDistance=6;C.maxDistance=75;C.minPolarAngle=.2;C.maxPolarAngle=1.38;C.autoRotateSpeed=.5;
+
+// ---------- textures ----------
+let sd=1;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
+const ctex=(w,h,fn,rx=1,ry=1)=>{const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.encoding=T.sRGBEncoding;t.anisotropy=R.capabilities.getMaxAnisotropy();t.repeat.set(rx,ry);return t};
+const tone=(hex,k)=>{const c=new T.Color(hex);c.offsetHSL(0,0,k);return'#'+c.getHexString()};
+const speck=(x,w,h,n,a)=>{for(let i=0;i<n;i++){x.fillStyle=rnd()<.5?`rgba(0,0,0,${a})`:`rgba(255,255,255,${a})`;x.fillRect(rnd()*w,rnd()*h,2,2)}};
+// porcelain pavers: canvas = 2x4 tiles of tw x th metres
+const paverTex=(base,grout,tw,th)=>ctex(512,1024,(x,w,h)=>{x.fillStyle=grout;x.fillRect(0,0,w,h);for(let i=0;i<2;i++)for(let j=0;j<4;j++){x.fillStyle=tone(base,(rnd()-.5)*.035);x.fillRect(i*w/2+2,j*h/4+2,w/2-4,h/4-4)}speck(x,w,h,4000,.035)},1/(2*tw),1/(4*th));
+const mosaicTex=ctex(256,128,(x,w,h)=>{const c=['#1f5f8f','#2a74a8','#3d8fc2','#18507a','#4aa0cf'];for(let i=0;i<16;i++)for(let j=0;j<8;j++){x.fillStyle='#d9dde0';x.fillRect(i*16,j*16,16,16);x.fillStyle=c[(rnd()*c.length)|0];x.fillRect(i*16+1,j*16+1,14,14)}});
+const lawnTex=ctex(256,256,(x,w,h)=>{x.fillStyle='#5a9a3a';x.fillRect(0,0,w,h);const g=['#4f8f33','#66a645','#5e9f3e','#4a852f'];for(let i=0;i<5000;i++){x.fillStyle=g[(rnd()*4)|0];x.fillRect(rnd()*w,rnd()*h,2,3)}},.22,.22);
+const porcelainTex=paverTex('#dcd8d0','#b9b3a8',.6,1.2);
+const darkTileTex=ctex(256,256,(x,w,h)=>{x.fillStyle='#2b2d31';x.fillRect(0,0,w,h);x.fillStyle='#3a3c41';for(let i=0;i<4;i++)x.fillRect(0,i*64,w,1);speck(x,w,h,3000,.05)},1,1);
+const mulchTex=ctex(128,128,(x,w,h)=>{x.fillStyle='#4a3322';x.fillRect(0,0,w,h);const c=['#3b281a','#5a3f2a','#6b4a30'];for(let i=0;i<900;i++){x.fillStyle=c[(rnd()*3)|0];x.fillRect(rnd()*w,rnd()*h,3,1.5)}},.5,.5);
+
+// ---------- materials ----------
+const M=o=>new T.MeshStandardMaterial(Object.assign({roughness:.85},o));
+const mat={
+ lawn:M({map:lawnTex,roughness:1}),soil:M({color:0x7a573b,roughness:1}),
+ plaster:M({color:0xd7f1f4,roughness:.55,side:T.DoubleSide}),
+ band:M({map:mosaicTex,roughness:.3,side:T.DoubleSide}),
+ cope:M({color:0xe9e5dc,roughness:.7}),
+ porc:M({map:porcelainTex,roughness:.75}),porcSide:M({color:0xc9c4ba}),
+ darkTile:M({map:darkTileTex,roughness:.5}),
+ nose:M({color:0x163f63,roughness:.35}),
+ steel:M({color:0xd3d6da,metalness:.9,roughness:.25}),
+ black:M({color:0x1d1f23,roughness:.5}),
+ stucco:M({color:0xf3f1ec,roughness:.95}),
+ roof:M({color:0x34373c,roughness:.8}),
+ glass:M({color:0x4f6876,roughness:.08,metalness:.6}),
+ cedar:M({color:0xa36d45,roughness:.8}),
+ cush:M({color:0xefeae0,roughness:1}),charcoal:M({color:0x4a4d52,roughness:1}),
+ poly:M({color:0xf8f8f6,roughness:.45}),
+ leaf:M({color:0x2f6324,roughness:1,flatShading:true}),leaf2:M({color:0x3f7a2c,roughness:1,flatShading:true}),
+ box:M({color:0x2f5a26,roughness:1,flatShading:true}),grass:M({color:0xc9b98a,roughness:1,flatShading:true}),
+ trunk:M({color:0x5e4634,roughness:1}),mulch:M({map:mulchTex,roughness:1}),
+ conc:M({color:0xbcb7ad,roughness:.95}),equip:M({color:0x8d9197,roughness:.6}),copper:M({color:0x7a4a2c,roughness:.5,metalness:.4}),
+ rug:M({color:0xcfc6b2,roughness:1}),towel:M({color:0x1d5c8c,roughness:1}),towel2:M({color:0xd9673f,roughness:1})};
+
+// water
+const U={t:{value:0},night:{value:0}};
+const waterMat=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,uniforms:U,
+vertexShader:`uniform float t;varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);w.y+=(sin(w.x*3.+t*1.6)+cos(w.z*2.6+t*1.3))*.005;vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
+fragmentShader:`uniform float t,night;varying vec3 vW;
+float cs(vec2 p){float v=0.;for(int i=0;i<4;i++){float f=float(i);p+=vec2(sin(p.y*1.7+t*.8+f),cos(p.x*1.5-t*.7+f*1.3))*.45;v+=abs(sin(p.x)*cos(p.y));}return v/4.;}
+void main(){float l=pow(1.-cs(vW.xz*1.3),5.)*1.3;
+vec3 c=mix(vec3(.07,.55,.72)+l*vec3(.5,.65,.7),vec3(.03,.7,.92)+l*vec3(.3,.8,1.),night);
+vec3 V=normalize(cameraPosition-vW);float f=pow(1.-max(V.y,0.),3.);
+c=mix(c,mix(vec3(.9,.97,1.),vec3(.1,.2,.4),night),f*.45);
+gl_FragColor=vec4(c,.5+f*.3+l*.12);}`});
+const sheetMat=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,uniforms:U,
+vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+fragmentShader:`uniform float t,night;varying vec2 vUv;void main(){float s=.5+.5*sin(vUv.x*90.+sin(vUv.x*13.)*3.)*sin(vUv.y*18.+t*11.);vec3 c=mix(vec3(.85,.96,1.),vec3(.5,1.,1.),night)*(.82+.3*s);gl_FragColor=vec4(c,.45+.35*s);}`});
+
+// ---------- scene helpers ----------
+let G,dyn,lights,glows,flames;
+const add=o=>{G.add(o);return o};
+const box=(x0,x1,y0,y1,z0,z1,m)=>{const o=new T.Mesh(new T.BoxGeometry(x1-x0,y1-y0,z1-z0),m);o.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);return add(o)};
+const cyl=(r1,r2,h,x,y,z,m,s=20)=>{const o=new T.Mesh(new T.CylinderGeometry(r1,r2,h,s),m);o.position.set(x,y+h/2,z);return add(o)};
+const pb=(g,w,h,d,x,y,z,m)=>{const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);g.add(o);return o};
+const light=(role,c,d,x,y,z,k=1)=>{const l=new T.PointLight(c,0,d,2);l.position.set(x,y,z);l.userData.k=k;lights.push([l,role]);return add(l)};
+const glow=(day,eve,night)=>{const m=new T.MeshBasicMaterial({color:day});glows.push([m,day,eve,night]);return m};
+// polygons in plan: [x, z]
+const nrm=(x,y)=>{const l=Math.hypot(x,y)||1;return[x/l,y/l]};
+const ccw=P=>{let a=0;P.forEach((p,i)=>{const q=P[(i+1)%P.length];a+=p[0]*q[1]-q[0]*p[1]});return a<0?P.slice().reverse():P};
+const off=(P,d)=>{const n=P.length;return P.map((p,i)=>{const a=P[(i-1+n)%n],b=P[(i+1)%n];const e1=nrm(p[0]-a[0],p[1]-a[1]),e2=nrm(b[0]-p[0],b[1]-p[1]);const n1=[e1[1],-e1[0]],n2=[e2[1],-e2[0]];const m=nrm(n1[0]+n2[0],n1[1]+n2[1]);const k=d/Math.max(.35,m[0]*n1[0]+m[1]*n1[1]);return[p[0]+m[0]*k,p[1]+m[1]*k]})};
+const rr=(x0,z0,x1,z1,r,s=5)=>{const P=[],c=[[x1-r,z0+r,-PI/2],[x1-r,z1-r,0],[x0+r,z1-r,PI/2],[x0+r,z0+r,PI]];for(const[cx,cz,a0]of c)for(let i=0;i<=s;i++){const a=a0+i/s*PI/2;P.push([cx+Math.cos(a)*r,cz+Math.sin(a)*r])}return ccw(P)};
+const pth=(P,Cl)=>{const s=new Cl();P.forEach((p,i)=>i?s.lineTo(p[0],p[1]):s.moveTo(p[0],p[1]));return s};
+// extruded slab in plan: top face at y=top, thickness th downward
+const flat=(outer,holes,top,th,m)=>{const s=pth(ccw(outer),T.Shape);holes.forEach(h=>s.holes.push(pth(h,T.Path)));const g=new T.ExtrudeGeometry(s,{depth:th,bevelEnabled:false,curveSegments:2});g.rotateX(PI/2);g.translate(0,top,0);return add(new T.Mesh(g,m))};
+const planar=(P,holes,y,m)=>{const s=pth(P,T.Shape);(holes||[]).forEach(h=>s.holes.push(pth(h,T.Path)));const g=new T.ShapeGeometry(s,2);const ps=g.attributes.position;for(let i=0;i<ps.count;i++)ps.setXYZ(i,ps.getX(i),y,ps.getY(i));g.computeVertexNormals();return add(new T.Mesh(g,m))};
+// vertical band of quads along a polygon
+const walls=(Q,top,bot,m,su)=>{const v=[],uv=[];let acc=0;for(let i=0;i<Q.length;i++){const a=Q[i],b=Q[(i+1)%Q.length];const len=Math.hypot(b[0]-a[0],b[1]-a[1]);const ta=top(a),tb=top(b),ba=bot(a),bb=bot(b);v.push(a[0],ta,a[1],b[0],tb,b[1],b[0],bb,b[1],a[0],ta,a[1],b[0],bb,b[1],a[0],ba,a[1]);const u0=acc/su,u1=(acc+len)/su;uv.push(u0,1,u1,1,u1,0,u0,1,u1,0,u0,0);acc+=len}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.computeVertexNormals();return add(new T.Mesh(g,m))};
+// pool vessel: plaster floor following depth fn, plaster walls, 6" waterline tile band, water
+const vessel=(P,dep,o={})=>{const top=o.top??.1;
+ const fg=new T.ShapeGeometry(pth(P,T.Shape),2);const ps=fg.attributes.position;for(let i=0;i<ps.count;i++){const x=ps.getX(i),z=ps.getY(i);ps.setXYZ(i,x,-dep(x,z),z)}fg.computeVertexNormals();add(new T.Mesh(fg,mat.plaster));
+ walls(P,()=>top,p=>-dep(p[0],p[1]),mat.plaster,1);
+ walls(off(P,-.006),()=>top,()=>top-.17,mat.band,.5);
+ const w=planar(P,o.holes,o.water??top-.09,waterMat);w.renderOrder=2;return w};
+// falling water sheet (spillway / sheer descent / waterfall)
+const fall=(a,b,y0,y1,out,n)=>{const g=new T.PlaneGeometry(1,1,1,14);const ps=g.attributes.position;for(let i=0;i<ps.count;i++){const u=ps.getX(i)+.5,s=.5-ps.getY(i);ps.setXYZ(i,a[0]+(b[0]-a[0])*u+n[0]*out*s,y0-(y0-y1)*s*s,a[1]+(b[1]-a[1])*u+n[1]*out*s)}const m=add(new T.Mesh(g,sheetMat));m.renderOrder=3;return m};
+const disc=(x,y,z,r,m,tx,tz)=>{const o=add(new T.Mesh(new T.CircleGeometry(r,20),m));o.position.set(x,y,z);o.lookAt(tx,y,tz);return o};
+
+// furniture
+const lounger=(x,y,z,ry,towel)=>{const g=new T.Group();
+ for(const sx of[-.31,.31]){pb(g,.05,.07,2,sx,.27,0,mat.cedar);for(const lz of[-.92,.92])pb(g,.05,.27,.05,sx,.135,lz,mat.cedar)}
+ for(const lz of[-.95,.95])pb(g,.67,.06,.05,0,.27,lz,mat.cedar);
+ for(let i=0;i<9;i++)pb(g,.62,.025,.1,0,.31,-.9+i*.15,mat.cedar);
+ pb(g,.6,.09,1.28,0,.37,-.33,mat.cush);
+ const h=new T.Group();h.position.set(0,.32,.33);h.rotation.x=-.62;g.add(h);
+ pb(h,.62,.04,.72,0,0,.36,mat.cedar);pb(h,.6,.09,.72,0,.06,.36,mat.cush);pb(h,.5,.1,.2,0,.15,.62,mat.cush);
+ for(const sx of[-.27,.27]){const st=pb(g,.04,.4,.04,sx,.42,.78,mat.cedar);st.rotation.x=.5}
+ if(towel){pb(g,.62,.025,.42,0,.43,-.72,towel);pb(g,.62,.18,.025,0,.35,-.93,towel)}
+ g.position.set(x,y,z);g.rotation.y=ry;add(g)};
+// molded in-pool lounger for a sun shelf (sits on the ledge, partly submerged)
+const shelfLounger=(x,y,z,ry)=>{const g=new T.Group();
+ pb(g,.66,.08,1.25,0,.04,-.25,mat.poly);pb(g,.5,.06,.9,0,.11,-.25,mat.poly);
+ const h=new T.Group();h.position.set(0,.1,.35);h.rotation.x=-.5;g.add(h);pb(h,.66,.08,.75,0,0,.37,mat.poly);
+ const d=pb(g,.66,.12,.3,0,.08,-.95,mat.poly);d.rotation.x=.25;
+ g.position.set(x,y,z);g.rotation.y=ry;add(g)};
+const umbrella=(x,y,z,h,c)=>{cyl(.03,.03,h,x,y,z,mat.steel,10);const u=add(new T.Mesh(new T.ConeGeometry(1.35,.42,8,1,true),c));u.position.set(x,y+h-.1,z);u.material.side=T.DoubleSide;cyl(.05,.03,.12,x,y+h+.1,z,mat.steel,8);for(let i=0;i<8;i++){const a=i/8*PI*2+PI/8;const r=add(new T.Mesh(new T.BoxGeometry(.02,.02,1.3),mat.steel));r.position.set(x+Math.cos(a)*.62,y+h-.12,z+Math.sin(a)*.62);r.lookAt(x,y+h+.1,z)}};
+const fireBowl=(x,y,z,r)=>{cyl(r*.45,r*.55,.08,x,y,z,mat.copper,20);const b=cyl(r,r*.55,r*.5,x,y+.08,z,mat.copper,24);cyl(r*.88,r*.88,.02,x,y+.08+r*.5-.03,z,mat.black,24);
+ const f=add(new T.Mesh(new T.ConeGeometry(r*.55,r*1.3,8),new T.MeshBasicMaterial({color:0xffa53a})));f.position.set(x,y+.08+r*.5+r*.6,z);flames.push(f);light('fire',0xff8a2a,6,x,y+r+.5,z,.6)};
+const bubbler=(x,y,z)=>{disc(x,y+.005,z,.07,mat.steel,x,z);const s=add(new T.Mesh(new T.ConeGeometry(.07,.35,10,1,true),new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.55,side:T.DoubleSide})));s.position.set(x,y+.25,z);s.rotation.x=PI;dyn.push(t=>{s.scale.y=1+.18*Math.sin(t*9+x*5)})};
+// plants
+const oak=(x,y,z,s)=>{cyl(.18*s,.3*s,2*s,x,y,z,mat.trunk,8);for(let i=0;i<3;i++){const b=add(new T.Mesh(new T.CylinderGeometry(.08*s,.14*s,1.6*s,6),mat.trunk));const a=i*2.1;b.position.set(x+Math.cos(a)*.5*s,y+2.4*s,z+Math.sin(a)*.5*s);b.rotation.set(Math.sin(a)*.9,0,-Math.cos(a)*.9)}
+ for(let i=0;i<9;i++){const a=i*2.4+rnd(),r=(i?1.2+rnd()*1.1:0)*s;const c=add(new T.Mesh(new T.IcosahedronGeometry((1.05+rnd()*.45)*s,1),i%2?mat.leaf:mat.leaf2));c.position.set(x+Math.cos(a)*r,y+(3+rnd()*.7)*s,z+Math.sin(a)*r);c.scale.set(1.15,.62,1.15)}};
+const boxwood=(x,y,z,s)=>{const b=add(new T.Mesh(new T.IcosahedronGeometry(.38*s,1),mat.box));b.position.set(x,y+.3*s,z);b.scale.y=.85};
+const grass=(x,y,z,s)=>{for(let i=0;i<9;i++){const a=i/9*PI*2,b=add(new T.Mesh(new T.ConeGeometry(.04*s,.75*s,3),mat.grass));b.position.set(x+Math.cos(a)*.06,y+.35*s,z+Math.sin(a)*.06);b.rotation.set(Math.sin(a)*.35,0,-Math.cos(a)*.35)}};
+const fence=(x,z0,z1,h)=>{for(let y=.12;y<h;y+=.17)box(x-.04,x+.04,y,y+.13,z0,z1,mat.cedar);for(let z=z0;z<=z1+.01;z+=2.4)box(x-.07,x+.07,0,h,z-.07,z+.07,mat.cedar)};
+// equipment pad: pump, cartridge filter, heater, plumbing, behind a slat screen
+const equipPad=(x,z)=>{box(x,x+2.2,0,.1,z,z+1.4,mat.conc);
+ cyl(.16,.16,.36,x+.45,.1,z+.45,mat.equip,14);box(x+.25,x+.65,.1,.2,z+.75,z+1.05,mat.equip);
+ cyl(.26,.26,1.05,x+1.05,.1,z+.5,mat.equip,18);cyl(.12,.26,.12,x+1.05,1.15,z+.5,mat.equip,18);
+ box(x+1.45,x+2.05,.1,.95,z+.15,z+.85,mat.charcoal);
+ for(const px of[x+.45,x+1.05,x+1.6])cyl(.035,.035,.6,px,.1,z+1.15,mat.poly,8);
+ box(x+.3,x+1.9,.55,.6,z+1.12,z+1.18,mat.poly);
+ for(let y=.1;y<1.3;y+=.16)box(x-.1,x+2.3,y,y+.12,z+1.55,z+1.6,mat.cedar)};
+// house shell, back face at z=-7.2
+const house=st=>{box(-11,11,0,4.2,-11,-7.2,st.wall);box(-11,-.5,4.2,8,-11,-7.9,st.wall);
+ box(-11.3,11.3,4.2,4.45,-11.2,-6.85,st.roof);box(-11.3,-.2,8,8.25,-11.2,-7.6,st.roof);
+ box(-11.3,11.3,4.18,4.2,-7.2,-6.85,st.soffit||st.wall);
+ box(-6.5,6.5,.1,3.3,-7.26,-7.2,mat.glass);for(const x of[-6.5,-3.25,0,3.25,6.5])box(x-.05,x+.05,.06,3.36,-7.3,-7.18,mat.black);box(-6.55,6.55,3.3,3.38,-7.3,-7.18,mat.black);box(-6.55,6.55,.06,.12,-7.3,-7.18,mat.black);
+ box(-9,-2.5,5.1,7.2,-7.96,-7.9,mat.glass);box(-9.05,-2.45,5.05,5.12,-8,-7.88,mat.black);box(-9.05,-2.45,7.18,7.25,-8,-7.88,mat.black);box(-5.8,-5.7,5.1,7.2,-8,-7.88,mat.black);
+ box(8,10.2,1.3,3.2,-7.26,-7.2,mat.glass);box(7.95,10.25,1.25,3.25,-7.28,-7.19,mat.black).scale.z=.4;
+ const sb=glow(0x9a9a92,0xffe1a6,0xffe9c0);for(const x of[-7.3,7.3]){box(x-.09,x+.09,2.5,2.85,-7.3,-7.2,mat.black);box(x-.06,x+.06,2.56,2.8,-7.32,-7.29,sb);light('warm',0xffc98a,5,x,2.6,-6.7,.5)}
+ light('warm',0xffc27a,11,0,2,-5.6,1)};
+
+// ---------- concepts ----------
+const CONCEPTS=[{name:'Modern · sun shelf + raised spa',spec:[
+ 'Pool 16′ × 36′, 3′6″ to 5′6″ deep, white plaster',
+ '8′ sun shelf (9″ deep) with 2 bubblers, umbrella sleeve and 2 in-pool loungers',
+ 'Full-width entry steps with contrasting tile on each step edge',
+ '8′ × 8′ raised spa in dark porcelain, inside bench and spillway',
+ 'Raised feature wall with 3 stainless sheer descents and 2 copper fire bowls',
+ '6″ blue glass waterline tile, cantilever coping, LED pool lights',
+ '24″ × 48″ porcelain deck, linear deck drain, equipment pad in the side yard'],
+build(){
+ const P=rr(-5.5,-2.6,5.5,2.3,.14);
+ const dep=(x)=>x<-3.1?1.07:1.07+Math.min(1,(x+3.1)/8.4)*.6;
+ // ground, deck, coping
+ flat([[-14,-11],[14,-11],[14,11],[-14,11]],[off(P,.02)],0,2.4,[mat.lawn,mat.soil]);
+ flat([[-10,-7.2],[10,-7.2],[10,5],[-10,5]],[off(P,.3)],.12,.12,[mat.porc,mat.porcSide]);
+ flat(off(P,.3),[off(P,-.03)],.17,.07,[mat.cope,mat.cope]);
+ // spa (raised, sits in the deep-end corner, spills into the pool)
+ const SP=rr(3,-2.6,5.5,-.1,.08),SI=off(SP,-.22);
+ vessel(P,dep,{holes:[off(SP,.01)]});
+ flat(SP,[off(SI,.02)],.5,2.6,[mat.darkTile,mat.darkTile]);
+ flat(off(SP,.04),[off(SI,-.03)],.56,.06,[mat.cope,mat.cope]);
+ const sw=vessel(SI,()=>.45,{top:.5,water:.47});
+ flat(SI,[off(SI,-.4)],0,.6,[mat.plaster,mat.plaster]);
+ for(const[jx,jz]of[[3.45,-1.4],[5.05,-1.4],[4.25,-2.15],[4.25,-.55]])disc(jx,.12,jz,.035,mat.black,4.25,-1.35);
+ box(3.55,4.95,.56,.585,-.12,.02,mat.steel);fall([3.6,.03],[4.9,.03],.56,.01,.32,[0,1]);
+ light('pool',0x33e0ff,4,4.25,.15,-1.35,.5);disc(4.25,.2,-2.3,.06,glow(0x9aa6aa,0xbfefff,0xe8ffff),4.25,0);
+ // sun shelf + steps with tile nosing
+ box(-5.6,-3.1,-1.3,-.22,-2.7,2.4,mat.plaster);box(-3.16,-3.08,-.25,-.215,-2.6,2.3,mat.nose);
+ box(-3.1,-2.6,-1.3,-.6,-2.7,2.4,mat.plaster);box(-2.66,-2.58,-.63,-.595,-2.6,2.3,mat.nose);
+ box(-2.6,-2.1,-1.4,-.88,-2.7,2.4,mat.plaster);box(-2.16,-2.08,-.91,-.875,-2.6,2.3,mat.nose);
+ shelfLounger(-4.3,-.22,-1.85,-PI/2);shelfLounger(-4.3,-.22,-1.0,-PI/2);
+ umbrella(-4.75,-.22,1.15,2.55,M({color:0xf2ede2,roughness:1}));disc(-4.75,-.215,1.15,.09,mat.steel,-4.75,1.15).rotation.x=-PI/2;
+ bubbler(-3.6,-.22,.55);bubbler(-3.6,-.22,1.65);
+ // main drains, skimmers, pool lights
+ for(const z of[-1.1,.7])box(2.6,2.9,-1.478,-1.468,z-.15,z+.15,mat.black);
+ for(const x of[-1.8,1.6])cyl(.2,.2,.012,x,.12,2.85,mat.conc,16);
+ const pl=glow(0x9aa6aa,0xbfefff,0xe8ffff);
+ for(const[x,z,tz]of[[-1.2,2.29,0],[1.6,2.29,0],[-.8,-2.59,0]]){disc(x,-.55,z,.085,pl,x,tz);light('pool',0x33e0ff,8,x,-.65,z+(tz>z?.5:-.5))}
+ light('pool',0x33e0ff,6,-4.3,-.15,.3,.5);
+ // raised feature wall with sheer descents + fire bowls
+ box(-3.2,2.8,.06,.74,-3.3,-2.92,mat.darkTile);box(-3.25,2.85,.74,.8,-3.33,-2.88,mat.cope);
+ for(const x of[-2.05,-.2,1.65]){box(x-.5,x+.5,.6,.62,-2.95,-2.84,mat.steel);fall([x-.48,-2.84],[x+.48,-2.84],.6,.01,.38,[0,1])}
+ const sl=glow(0x777a7f,0xffd9a0,0xfff0d0);for(const x of[-2.9,-1.1,.7,2.5])box(x-.12,x+.12,.22,.26,-2.92,-2.9,sl);
+ fireBowl(-2.85,.8,-3.1,.36);fireBowl(2.45,.8,-3.1,.36);
+ // linear deck drain along the house
+ box(-9.6,9.6,.12,.125,-6.95,-6.85,mat.steel);
+ // house + pergola lounge
+ house({wall:mat.stucco,roof:mat.roof,soffit:mat.cedar});
+ for(const[x,z]of[[-9.7,-6.95],[-6.1,-6.95],[-9.7,-3.55],[-6.1,-3.55]])box(x-.08,x+.08,.12,3.05,z-.08,z+.08,mat.black);
+ for(const z of[-6.95,-3.55])box(-9.85,-5.95,2.9,3.1,z-.06,z+.06,mat.black);
+ for(let x=-9.6;x<=-6.1;x+=.3)box(x-.035,x+.035,3.1,3.3,-7.1,-3.4,mat.black);
+ box(-9.5,-6.3,.12,.125,-6.6,-3.9,mat.rug);
+ box(-9.5,-6.6,.12,.52,-6.75,-6.05,mat.charcoal);box(-9.5,-6.6,.52,.95,-6.75,-6.55,mat.cush);box(-9.4,-6.7,.52,.66,-6.55,-6.05,mat.cush);
+ box(-9.5,-8.8,.12,.52,-6.05,-4.4,mat.charcoal);box(-9.5,-9.3,.52,.95,-6.05,-4.4,mat.cush);box(-9.3,-8.9,.52,.66,-6.05,-4.5,mat.cush);
+ box(-8.2,-6.9,.12,.5,-5.5,-4.6,mat.cedar);
+ // loungers on the deck facing the pool
+ lounger(.3,.12,3.95,0,mat.towel);lounger(1.85,.12,3.95,0,null);lounger(3.4,.12,3.95,0,mat.towel2);
+ cyl(.2,.2,.42,1.07,.12,4.55,mat.cedar,14);cyl(.2,.2,.42,2.62,.12,4.55,mat.cedar,14);
+ // planting bed, trees, fence, equipment pad
+ flat([[-10,5],[10,5],[10,5.9],[-10,5.9]],[],.08,.08,[mat.mulch,mat.soil]);
+ for(let x=-9.4;x<=9.5;x+=1.25)(Math.round(x*4)%2?grass:boxwood)(x,.08,5.45,1);
+ oak(-10.6,0,8.6,1.15);oak(10.4,0,8.9,.95);oak(12.2,0,-1,.6);
+ fence(-13.9,-7.2,11,1.25);fence(13.9,-7.2,11,1.25);
+ equipPad(11.2,-6.6);
+ for(let i=0;i<4;i++)box(-1.2+i*1.5-.3,-1.2+i*1.5+.3,0,.03,7.6+(i%2)*.3,8.2+(i%2)*.3,mat.porc);
+}}];
+
+// ---------- lighting + modes ----------
+const hemi=new T.HemisphereLight(0xd6ecff,0x55703a,.55);S.add(hemi);
+const sun=new T.DirectionalLight(0xffffff,1.7);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera,{left:-20,right:20,top:20,bottom:-20,near:1,far:90});sun.shadow.bias=-.0004;sun.shadow.normalBias=.03;S.add(sun);
+const MODES={
+ day:{sun:[14,26,12],sc:0xffffff,si:1.7,hc:0xd6ecff,hg:0x55703a,hi:.55,n:0,k:1,r:{pool:0,warm:0,fire:0},glass:0x000000,exp:.95},
+ sunset:{sun:[-24,7,14],sc:0xff9a52,si:1.8,hc:0xffd3a6,hg:0x6b5038,hi:.45,n:.45,k:2,r:{pool:6,warm:2,fire:5},glass:0x5a3410,exp:.92},
+ night:{sun:[10,22,-12],sc:0x7f9cff,si:.2,hc:0x2a3870,hg:0x0c1218,hi:.2,n:1,k:3,r:{pool:24,warm:4,fire:12},glass:0xffb35c,exp:1.15}};
+let mode='day',cur=0;
+const set=m=>{mode=m;const p=MODES[m];sun.position.set(...p.sun);sun.color.setHex(p.sc);sun.intensity=p.si;hemi.color.setHex(p.hc);hemi.groundColor.setHex(p.hg);hemi.intensity=p.hi;U.night.value=p.n;
+ lights.forEach(([l,r])=>l.intensity=p.r[r]*l.userData.k);glows.forEach(g=>g[0].color.setHex(g[p.k]));flames.forEach(f=>f.visible=p.k>1);
+ mat.glass.emissive.setHex(p.glass);mat.glass.emissiveIntensity=m==='night'?1.5:.5;R.toneMappingExposure=p.exp;
+ document.body.className=m==='day'?'':m;for(const k in MODES)document.getElementById(k).setAttribute('aria-pressed',k===m)};
+const load=i=>{if(G){G.traverse(o=>o.geometry&&o.geometry.dispose());S.remove(G)}G=new T.Group();S.add(G);dyn=[];lights=[];glows=[];flames=[];sd=11+i;cur=i;
+ CONCEPTS[i].build();G.traverse(o=>{if(o.isMesh&&o.material.isMeshStandardMaterial){o.castShadow=true;o.receiveShadow=true}});set(mode);
+ document.getElementById('sn').textContent=CONCEPTS[i].name;const ul=document.getElementById('sl');ul.replaceChildren(...CONCEPTS[i].spec.map(s=>{const li=document.createElement('li');li.textContent=s;return li}));
+ CONCEPTS.forEach((c,k)=>document.getElementById('t'+k).setAttribute('aria-pressed',k===i))};
+for(const k in MODES)document.getElementById(k).addEventListener('click',()=>set(k));
+for(let k=0;k<3;k++)document.getElementById('t'+k).addEventListener('click',()=>{if(CONCEPTS[k])load(k)});
+load(0);
+
+// camera intro, auto spin, idle resume
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let intro=reduce?0:1,t0=performance.now(),idle;if(reduce)cam.position.copy(HOME());
+const from=cam.position.clone();C.autoRotate=!reduce;
+C.addEventListener('start',()=>{intro=0;C.autoRotate=false;clearTimeout(idle)});
+C.addEventListener('end',()=>{clearTimeout(idle);if(!reduce)idle=setTimeout(()=>C.autoRotate=true,7000)});
+document.getElementById('reset').addEventListener('click',()=>{from.copy(cam.position);t0=performance.now();intro=reduce?0:1;if(reduce)cam.position.copy(HOME());C.target.copy(TARGET)});
+addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();R.setSize(innerWidth,innerHeight)});
+const clock=new T.Clock();
+R.setAnimationLoop(()=>{const t=clock.getElapsedTime();U.t.value=t;
+ if(intro){const k=Math.min((performance.now()-t0)/2400,1),e=1-(1-k)**3;cam.position.lerpVectors(from,HOME(),e);if(k>=1)intro=0}
+ dyn.forEach(f=>f(t));flames.forEach((f,i)=>{const s=1+Math.sin(t*13+i)*.08+Math.sin(t*7.3+i*2)*.06;f.scale.set(s,s*1.12,s)});
+ C.update();R.render(S,cam)});
+}
+</script>
+</body>
+</html>

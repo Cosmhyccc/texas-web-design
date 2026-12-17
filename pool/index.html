@@ -149,8 +149,8 @@ cyl(.35,.35,.55,1.6,1,5.4,mat.wood);
 box(7.6,10.2,1,1.6,-6.3,-5.4,mat.stone);
 for(let i=0;i<5;i++){const s=new T.Mesh(new T.IcosahedronGeometry(.42,0),i%2?mat.leaf:mat.leaf2);s.position.set(7.9+i*.55,1.85,-5.85);S.add(s)}
 // fire pit + chairs + stepping stones
-cyl(.85,.95,.45,6,0,8.4,mat.stone,20);cyl(.62,.62,.47,6,0,8.4,mat.dark,20);
-const fire=new T.Mesh(new T.ConeGeometry(.38,.8,7),new T.MeshBasicMaterial({color:0xffa53a}));fire.position.set(6,.85,8.4);S.add(fire);
+cyl(.85,.95,.45,6,0,8.7,mat.stone,20);cyl(.62,.62,.47,6,0,8.7,mat.dark,20);
+const fire=new T.Mesh(new T.ConeGeometry(.38,.8,7),new T.MeshBasicMaterial({color:0xffa53a}));fire.position.set(6,.85,8.7);S.add(fire);
 // low lounge chairs facing the fire (front = +z, lookAt turns +z toward the pit)
 const chair=(a)=>{const g=new T.Group();
  for(const sx of[-.34,.34])for(const lz of[-.28,.28])pb(g,.07,.36,.07,sx,.18,lz,mat.wood);
@@ -159,12 +159,12 @@ const chair=(a)=>{const g=new T.Group();
  const b=new T.Group();b.position.set(0,.42,-.3);b.rotation.x=-.32;g.add(b);
  pb(b,.74,.85,.07,0,.42,0,mat.wood);pb(b,.64,.72,.09,0,.44,.07,mat.cush);
  for(const sx of[-.4,.4]){pb(g,.1,.05,.72,sx,.66,.02,mat.wood);pb(g,.06,.3,.06,sx,.5,.3,mat.wood)}
- g.position.set(6+Math.cos(a)*2.3,0,8.4+Math.sin(a)*2.3);g.lookAt(6,0,8.4);S.add(g)};
-for(let i=0;i<4;i++)chair(i*Math.PI/2+.4);
-for(let i=0;i<5;i++)cyl(.42,.42,.04,-6.4+i*2.6,0,7.9+Math.sin(i)*.5,mat.trav,10);
+ g.position.set(6+Math.cos(a)*1.95,0,8.7+Math.sin(a)*1.95);g.lookAt(6,0,8.7);S.add(g)};
+for(let i=0;i<4;i++)chair(i*Math.PI/2+Math.PI/4);
+for(let i=0;i<4;i++)cyl(.42,.42,.04,-6.6+i*2.4,0,7.9+Math.sin(i)*.45,mat.trav,10);
 // live oaks
 const tree=(x,z,s)=>{cyl(.22*s,.32*s,2.4*s,x,0,z,mat.trunk,7);const g=new T.Group();for(let i=0;i<7;i++){const a=i*2.4,r=(i?1.5:0)*s;const b=new T.Mesh(new T.IcosahedronGeometry((1.3+(i%3)*.25)*s,1),i%2?mat.leaf:mat.leaf2);b.position.set(Math.cos(a)*r,(2.9+(i%3)*.35)*s,Math.sin(a)*r);b.scale.y=.75;g.add(b)}g.position.set(x,0,z);S.add(g)};
-tree(-10.2,8.6,1.15);tree(10.4,8.9,.95);tree(-11.7,.6,.6);tree(11.7,-2.4,.55);
+tree(-9.4,8.9,1.1);tree(9.9,9.1,.9);tree(-11.7,.6,.6);tree(11.7,-2.4,.55);
 // fence
 for(const x of[-12.9,12.9]){for(const y of[.25,.62,.99])box(x-.08,x+.08,y,y+.28,-6.5,10.9,mat.wood);for(let z=-6.4;z<11;z+=3.4)box(x-.13,x+.13,0,1.4,z-.1,z+.1,mat.wood)}
 // string lights
@@ -182,7 +182,7 @@ const sun=new T.DirectionalLight(0xffffff,2.2);sun.castShadow=true;sun.shadow.ma
 Object.assign(sun.shadow.camera,{left:-20,right:20,top:20,bottom:-20,near:1,far:90});sun.shadow.bias=-.0005;sun.shadow.normalBias=.03;S.add(sun);
 const pl=(c,i,d,x,y,z)=>{const l=new T.PointLight(c,0,d,2);l.position.set(x,y,z);S.add(l);return l};
 const poolL=[pl(0x33e0ff,0,9,-2.5,.45,.75),pl(0x33e0ff,0,9,2.5,.45,.75),pl(0x33e0ff,0,5,5.5,1.2,.7)];
-const houseL=pl(0xffc27a,0,14,0,3,-4.5),fireL=pl(0xff8a2a,0,9,6,1.4,8.4),strL=pl(0xffd49a,0,16,2,4,0);
+const houseL=pl(0xffc27a,0,14,0,3,-4.5),fireL=pl(0xff8a2a,0,9,6,1.4,8.7),strL=pl(0xffd49a,0,16,2,4,0);
 
 const MODES={
  day:{sun:[14,26,12],sc:0xffffff,si:1.7,hc:0xd6ecff,hg:0x55703a,hi:.55,n:0,pool:0,house:0,fire:0,str:0,glass:0x000000,bulb:0x8a8a80,exp:.95},
